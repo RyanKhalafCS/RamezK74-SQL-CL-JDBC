@@ -2,6 +2,7 @@
 
 import java.sql.Connection;
 import java.sql.DriverManager;
+import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
@@ -38,13 +39,54 @@ public class Lab {
 
     public void createSong(Song song)  {
         //write jdbc code here
+        boolean isAdded = false;
+		try(Connection connection = ConnectionUtil.getConnection();)
+		{
+			PreparedStatement preparedStatement = connection.prepareStatement("INSERT INTO songs(id, title, artist) VALUES(?, ?, ?)");
+			preparedStatement.setInt(1, song.getId());
+			preparedStatement.setString(2, song.getTitle());
+			preparedStatement.setString(3, song.getArtist());
+			
+			int rowsAffected = preparedStatement.executeUpdate();
+			if(rowsAffected > 0)
+			{
+				isAdded = true;
+			}
+            connection.close();
+		}
+        catch(SQLException e)
+        {
+            e.printStackTrace();
+        }
+        //return isAdded;
     }
 
     public List<Song> getAllSongs(){
         List<Song> songs = new ArrayList<>();
 
         //write jdbc code here
-
+		try(Connection connection = ConnectionUtil.getConnection();)
+		{
+			//create a statement
+			Statement statement = connection.createStatement();
+			//execute statement
+			ResultSet resultSet = statement.executeQuery("SELECT * FROM songs");
+			//process results
+			while(resultSet.next())
+			{
+                Song temp = new Song();
+				temp.setId(resultSet.getInt("id"));
+                temp.setTitle(resultSet.getString("title"));
+                temp.setArtist(resultSet.getString("Artist"));
+                songs.add(temp);
+			}
+			//close here or no?
+			connection.close();
+		}
+		catch(SQLException ex)
+		{
+			ex.printStackTrace();
+		}
         return songs;
     }
 }
